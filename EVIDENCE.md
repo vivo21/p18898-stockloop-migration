@@ -155,7 +155,7 @@ exceptiongroup 1.3.1；tomli 2.3.0；typing_extensions 4.15.0；PostgreSQL 17.6�
 
 | 工单 AC | 证据 |
 |---|---|
-| 1 一道完整的 Django + Postgres 重构迁移题（任务说明 / 初始 workspace / 参考解 / verifier 齐全） | `TASK.md`（§1–§12）；`main`：`stockloop/` + `core/`（基线 D1–D6）+ `legacy/`（旧 SQLite 单体）+ `verifier/` 9 文件 30 例 + 五份文档；`solution-ref`/`alt-ref` 两套实现；`solution/apply.patch`、`alt/fix.patch`；`MANIFEST.sha256` 68 项 |
+| 1 一道完整的 Django + Postgres 重构迁移题（任务说明 / 初始 workspace / 参考解 / verifier 齐全） | `TASK.md`（§1–§12）；`main`：`stockloop/` + `core/`（基线 D1–D6）+ `legacy/`（旧 SQLite 单体）+ `verifier/` 9 文件 30 例 + 五份文档；`solution-ref`/`alt-ref` 两套实现；`solution/apply.patch`、`alt/fix.patch`；`MANIFEST.sha256` 最终 75 项（快照 A 68 项，克隆复验时实测） |
 | 2 环境能独立启动并稳定复现 | 本文件 §1（六分支矩阵）与 §2（全新空目录 clone → 19F/11P → 补丁 → 30/30；Python 3.10.11 自动回退在线安装，Python 3.13.14 离线 wheel 安装两条路径都实测） |
 | 3 verifier 独立设计、覆盖功能与回归、含正确性/性能 | 30 例分六组：契约 7 / 迁移 6 / 业务 6 / 并发 6 / 性能 2 / 回归 3；独立 oracle（`evidence/tools/oracle_expected.py` + 测试内字面常量）；用 `X-Stockloop-Queries` 计数；并发用例走真实 HTTP + 真实 PG 锁；不 import 被测模块 |
 | 4 不完整实现与规避测试不通过；不同正确实现均通过 | 本文件 §1：main 19F/11P；evade-1 红 r1、evade-2 红 r2/r3/r4、evade-3 红 m3；solution-ref、alt-ref 各 30P；§4 机制差异表 |
