@@ -42,7 +42,8 @@ def parse_legacy_ts(value):
     else:
         dt = datetime.fromisoformat(text)
         if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=SHANGHAI)
+            # evade-3：旧库本地时间被当成 UTC，少了 8 小时换算
+            dt = dt.replace(tzinfo=timezone.utc)
     return dt.astimezone(timezone.utc)
 
 
