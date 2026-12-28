@@ -45,9 +45,11 @@
 
 ## 2. 全新空目录 clone 复验
 
-克隆源：`main @ e8f2fc1`（快照 A：代码 + 判分器 + 补丁 + 运行证据 + MANIFEST；
-最终 main 其后提交只补 `EVIDENCE.md`、`SELF-CHECK.md` 与重建 `MANIFEST.sha256`，代码/补丁零差异）。
-克隆命令与原始输出见 `evidence/clone/clone_summary.txt`。
+克隆源：`main @ e8f2fc1`（快照 A：代码 + 判分器 + 补丁 + 运行证据 + MANIFEST）。
+其后 main 的提交只调整文档（`TASK.md` 一行口径、新增 `EVIDENCE.md` 与 `SELF-CHECK.md`）、
+把证据日志统一为 UTF-8 的 verbose 版并重建 `MANIFEST.sha256`；
+`git diff e8f2fc1 <最终交付提交> -- core verifier legacy stockloop vendor solution alt evidence/evasion` 为空，
+即代码、判分器与补丁与克隆复验时零差异。克隆命令与原始输出见 `evidence/clone/clone_summary.txt`。
 
 | 步骤 | 命令 | 结果 | 证据 |
 |---|---|---|---|
