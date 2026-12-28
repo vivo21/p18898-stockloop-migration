@@ -92,8 +92,9 @@ Django 5.1.15、psycopg 3.3.11、psycopg-binary 3.3.11、pytest 9.2.0、PostgreS
 
 - 工作树：`git status` 干净（`.venv`、`legacy/legacy.sqlite3`、`.verifier-*.log` 均在 `.gitignore`）；
   `.gitattributes` 为 `* -text`，避免换行转换改变哈希。
-- 清单：`MANIFEST.sha256` 68 项（快照 A 实测 `checked=68 bad=0`，见 `evidence/clone/manifest_main.txt`）；
-  最终发布提交按最终树重建清单，条目数为 70 项（新增 `EVIDENCE.md`、`SELF-CHECK.md`）。
+- 清单：`MANIFEST.sha256` 快照 A 为 68 项（实测 `checked=68 bad=0`，见 `evidence/clone/manifest_main.txt`）；
+  最终发布提交按最终树重建清单，条目数为 75 项（新增 `EVIDENCE.md`、`SELF-CHECK.md`
+  与 `evidence/clone/` 下 5 个克隆复验文件），本地逐文件校验 `checked=75 bad=0`。
 - 全新空目录 clone：`git clone --no-hardlinks --branch main` → 清单 68/68 → 基线 19F/11P（27.35s）
   → `git apply solution/apply.patch`（core 树与 `solution-ref` 零差异）→ 30/30（36.67s）
   → 还原 → `git apply alt/fix.patch`（core 树与 `alt-ref` 零差异）→ 30/30（31.91s）；

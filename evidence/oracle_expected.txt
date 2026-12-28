@@ -1,4 +1,4 @@
-﻿warehouses 4 products 30 lots 114
+warehouses 4 products 30 lots 114
 dups {'lots': defaultdict(<class 'int'>, {'duplicate': 10, 'unknown_sku': 3, 'unknown_warehouse': 2, 'invalid_qty': 3, 'blank_lot_code': 2}), 'reservations': defaultdict(<class 'int'>, {'invalid_qty': 25, 'unknown_sku': 15, 'unknown_warehouse': 10, 'duplicate_idem': 10, 'duplicate_order_no': 5, 'unknown_status': 5})}
 reservations 2930 status {'reserved': 2342, 'released': 441, 'picked': 147}
 alloc pairs 2342 skipped_inactive 588 missing_alloc_lots 0 sum alloc 6732
