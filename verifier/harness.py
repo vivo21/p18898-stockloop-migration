@@ -52,6 +52,12 @@ def connect(dbname=None, autocommit=True):
         autocommit=autocommit, connect_timeout=10)
 
 
+def execute(sql, params=None):
+    with connect() as conn:
+        with conn.cursor() as cur:
+            cur.execute(sql, params or None)
+
+
 def fetchall(sql, params=None):
     with connect() as conn:
         with conn.cursor() as cur:
@@ -272,8 +278,8 @@ def epoch_ms(value):
 
 
 def truncate_new_tables():
-    fetchall("TRUNCATE reservation_lots, reservations, ledger, lots, products, "
-             "warehouses, migration_runs RESTART IDENTITY CASCADE")
+    execute("TRUNCATE reservation_lots, reservations, ledger, lots, products, "
+            "warehouses, migration_runs RESTART IDENTITY CASCADE")
 
 
 def run_concurrent_migrations(n=3, timeout=180):

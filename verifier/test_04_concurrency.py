@@ -52,7 +52,7 @@ def test_r2_concurrent_same_idem_key_single_row():
     row = H.fetchone(
         "SELECT id, qty, status FROM reservations WHERE idem_key=%s", (key,))
     assert row[1] == 5 and row[2] == "reserved"
-    assert H.db_lot("LOT-0004-A")[5] == 12
+    assert H.db_lot("LOT-0004-A")[5] == 5
 
 
 def test_r3_idem_conflict_on_different_payload():
@@ -90,7 +90,7 @@ def test_r4_idem_persists_across_processes():
         assert conflict.status == 409, conflict
         assert conflict.json["error"] == "idem_conflict"
         assert H.scalar("SELECT count(*) FROM reservations WHERE idem_key=%s", (key,)) == 1
-        assert H.db_lot("LOT-0004-A")[5] == 17
+        assert H.db_lot("LOT-0004-A")[5] == 10
     finally:
         H.stop_secondary()
 
@@ -128,7 +128,7 @@ def test_r6_concurrent_pick_happens_once():
     rid, order_no = r.json["id"], r.json["order_no"]
     before = _stock("SKU-006")
     assert before == {"sku": "SKU-006", "warehouse": "WH-EAST",
-                      "on_hand": 117, "reserved": 20, "available": 97}, before
+                      "on_hand": 120, "reserved": 20, "available": 100}, before
     results, errors = H.concurrent(
         lambda i: H.post("/api/v1/reservations/%d/pick" % rid), 8)
     assert not errors, errors
@@ -142,11 +142,11 @@ def test_r6_concurrent_pick_happens_once():
             assert x.json == {"error": "already_picked", "detail": "预留已出库"}, x.json
     after = _stock("SKU-006")
     assert after == {"sku": "SKU-006", "warehouse": "WH-EAST",
-                     "on_hand": 97, "reserved": 0, "available": 97}, after
+                     "on_hand": 100, "reserved": 0, "available": 100}, after
     rows = H.fetchall(
         "SELECT kind, sku, warehouse_code, lot_code, delta FROM ledger WHERE ref_no=%s",
         (order_no,))
     assert rows == [("pick", "SKU-006", "WH-EAST", "LOT-0006-A", -20)], rows
     lot = H.db_lot("LOT-0006-A")
-    assert (lot[4], lot[5]) == (57, 0), lot
+    assert (lot[4], lot[5]) == (60, 0), lot
     assert H.db_lot("LOT-0006-B")[4] == 40

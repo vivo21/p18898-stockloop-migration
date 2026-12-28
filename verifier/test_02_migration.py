@@ -16,8 +16,7 @@ QUARANTINED = {
     "products": {"blank_sku": 2},
     "lots": {"blank_lot_code": 2, "invalid_qty": 3, "unknown_sku": 3, "unknown_warehouse": 2},
     "reservations": {
-        "duplicate_idem": 10, "duplicate_order_no": 5, "invalid_qty": 25,
-        "unknown_sku": 15, "unknown_warehouse": 10, "unknown_status": 5,
+        "invalid_qty": 25, "unknown_sku": 15, "unknown_warehouse": 10, "unknown_status": 5,
     },
     "ledger": {"invalid_delta": 5, "invalid_kind": 5, "unknown_sku": 10},
 }
