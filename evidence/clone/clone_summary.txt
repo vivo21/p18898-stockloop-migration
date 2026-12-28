@@ -1,0 +1,12 @@
+clone_source: D:/ClawHunt/deliverables/p18898-stockloop-migration  main @ e8f2fc1（快照 A；最终 main 其后提交只补 EVIDENCE/SELF-CHECK/MANIFEST 文档）
+clone_target: D:/ClawHunt/deliverables/_p18898-clone-check（全新空目录）
+clone_command: git clone --no-hardlinks --branch main file:///D:/ClawHunt/deliverables/p18898-stockloop-migration _p18898-clone-check
+manifest: checked=68 bad=0（evidence/clone/manifest_main.txt）
+clone_venv: Python 3.10.11 / Django 5.1.15 / psycopg 3.3.11 / pytest 9.2.0（run.sh 发现 vendor/wheels 的 cp313 wheel 与 3.10 不匹配，自动回退在线 pip 安装）
+baseline: bash verifier/run.sh -> 19 failed, 11 passed in 27.35s（evidence/clone/baseline.txt）
+patch_check: git apply --check solution/apply.patch -> exit 0
+solution: git apply solution/apply.patch -> git add core -> git diff --cached origin/solution-ref -- core 为空（与 solution-ref 的 core 树逐字节一致）-> 30 passed in 36.67s（evidence/clone/solution_patch.txt）
+reset: git checkout -- . ; git clean -fd core
+patch_check: git apply --check alt/fix.patch -> exit 0
+alt: git apply alt/fix.patch -> git add core -> git diff --cached origin/alt-ref -- core 为空（与 alt-ref 的 core 树逐字节一致）-> 30 passed in 31.91s（evidence/clone/alt_patch.txt）
+evasion_patch_check: 在 solution 树应用状态下 git apply --check evidence/evasion/evade-{1,2,3}.patch 均 exit 0
