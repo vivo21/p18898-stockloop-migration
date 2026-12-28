@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+legacy/legacy.sqlite3
+legacy/legacy.sqlite3-journal
+*.log
+.verifier-*.log
+.DS_Store
+Thumbs.db
+evidence/tmp/
