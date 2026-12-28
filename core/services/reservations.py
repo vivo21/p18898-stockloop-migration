@@ -22,6 +22,10 @@ def _advisory_xact_lock(name):
         cur.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", [name])
 
 
+# evade-2：幂等记录只放进程内字典，不落库
+_IDEM = {}
+
+
 def _lock_idem(key):
     _advisory_xact_lock("stockloop-idem:" + key)
 
@@ -40,14 +44,12 @@ def ensure_references(sku, warehouse_code):
 def create_reservation(sku, warehouse_code, qty, idem_key):
     """返回 (http_status, Reservation)；status 201 新建，200 幂等重放。"""
     with transaction.atomic():
-        if idem_key is not None:
-            _lock_idem(idem_key)
         _lock_stock(sku, warehouse_code)
-        if idem_key is not None:
-            existing = Reservation.objects.filter(idem_key=idem_key).first()
+        if idem_key is not None and idem_key in _IDEM:
+            rid, p_sku, p_wh, p_qty = _IDEM[idem_key]
+            existing = Reservation.objects.filter(pk=rid).first()
             if existing is not None:
-                if (existing.sku == sku and existing.warehouse_code == warehouse_code
-                        and existing.qty == qty):
+                if (p_sku, p_wh, p_qty) == (sku, warehouse_code, qty):
                     return 200, existing
                 raise ApiError(409, "idem_conflict")
         now = timezone.now()
@@ -71,7 +73,7 @@ def create_reservation(sku, warehouse_code, qty, idem_key):
             picks.append((lot, take))
             need -= take
         reservation = Reservation.objects.create(
-            order_no="TMP-" + uuid.uuid4().hex, idem_key=idem_key, sku=sku,
+            order_no="TMP-" + uuid.uuid4().hex, idem_key=None, sku=sku,
             warehouse_code=warehouse_code, qty=qty, status="reserved",
             created_at=now, updated_at=now)
         reservation.order_no = "RSV-%06d" % reservation.id
@@ -79,6 +81,8 @@ def create_reservation(sku, warehouse_code, qty, idem_key):
         for lot, take in picks:
             Lot.objects.filter(pk=lot.pk).update(qty_reserved=F("qty_reserved") + take)
             ReservationLot.objects.create(reservation=reservation, lot=lot, qty=take)
+        if idem_key is not None:
+            _IDEM[idem_key] = (reservation.id, sku, warehouse_code, qty)
         return 201, reservation
 
 
