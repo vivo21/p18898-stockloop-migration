@@ -5,8 +5,8 @@
 旧库无时区时间按 Asia/Shanghai 解析后存 UTC；旧预留按状态归一化，
 只为 status=reserved 的预留重建 reservation_lots，并据此重算 lots.qty_reserved。
 
-并发：事务开始先拿 pg_advisory_xact_lock(1889801)；第二个进程等锁后看到
-migration_runs 里已有 up 记录，直接返回 already_up。
+并发（alt-ref）：事务开始对 migration_runs 加 ACCESS EXCLUSIVE 表锁；第二个进程
+等锁结束后看到已有 up 记录，直接返回 already_up。写入走 cursor.executemany 裸 SQL。
 """
 import json
 import sqlite3
@@ -248,23 +248,47 @@ def run_migration():
 
     with transaction.atomic():
         with connection.cursor() as cur:
-            cur.execute("SELECT pg_advisory_xact_lock(%s)", [MIGRATION_LOCK_KEY])
+            # alt-ref 的并发方案：对 migration_runs 加表级排他锁，
+            # 第二个进程等锁结束后看到已有的 up 记录，走 already_up。
+            cur.execute("LOCK TABLE migration_runs IN ACCESS EXCLUSIVE MODE")
         if MigrationRun.objects.filter(direction="up").exists():
             return {"status": "already_up"}
 
         plan = build_plan(data)
-        Warehouse.objects.bulk_create([Warehouse(**row) for row in plan["warehouses"]])
-        Product.objects.bulk_create([Product(**row) for row in plan["products"]])
-        Lot.objects.bulk_create([Lot(**row) for row in plan["lots"]])
-        Reservation.objects.bulk_create(
-            [Reservation(**row) for row in plan["reservations"]])
-        ReservationLot.objects.bulk_create([
-            ReservationLot(reservation_id=reservation_id, lot_id=lot_id, qty=qty)
-            for (reservation_id, lot_id), qty in plan["alloc_map"].items()])
-        StockLedger.objects.bulk_create(
-            [StockLedger(**row) for row in plan["ledger"]])
-
         with connection.cursor() as cur:
+            cur.executemany(
+                "INSERT INTO warehouses (id, code, name, city) VALUES (%s, %s, %s, %s)",
+                [(w["id"], w["code"], w["name"], w["city"])
+                 for w in plan["warehouses"]])
+            cur.executemany(
+                "INSERT INTO products (id, sku, name, category, unit) "
+                "VALUES (%s, %s, %s, %s, %s)",
+                [(p["id"], p["sku"], p["name"], p["category"], p["unit"])
+                 for p in plan["products"]])
+            cur.executemany(
+                "INSERT INTO lots (id, lot_code, sku, warehouse_code, qty_on_hand, "
+                "qty_reserved, expires_at, received_at) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+                [(l["id"], l["lot_code"], l["sku"], l["warehouse_code"],
+                  l["qty_on_hand"], l["qty_reserved"], l["expires_at"],
+                  l["received_at"]) for l in plan["lots"]])
+            cur.executemany(
+                "INSERT INTO reservations (id, order_no, idem_key, sku, warehouse_code, "
+                "qty, status, created_at, updated_at, released_at, picked_at) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                [(r["id"], r["order_no"], r["idem_key"], r["sku"],
+                  r["warehouse_code"], r["qty"], r["status"], r["created_at"],
+                  r["updated_at"], r["released_at"], r["picked_at"])
+                 for r in plan["reservations"]])
+            cur.executemany(
+                "INSERT INTO reservation_lots (reservation_id, lot_id, qty) "
+                "VALUES (%s, %s, %s)",
+                [(reservation_id, lot_id, qty)
+                 for (reservation_id, lot_id), qty in plan["alloc_map"].items()])
+            cur.executemany(
+                "INSERT INTO ledger (id, kind, sku, warehouse_code, lot_code, delta, "
+                "ref_no, created_at) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+                [(l["id"], l["kind"], l["sku"], l["warehouse_code"], l["lot_code"],
+                  l["delta"], l["ref_no"], l["created_at"]) for l in plan["ledger"]])
             cur.execute(
                 "SELECT setval(pg_get_serial_sequence('reservations','id'), "
                 "(SELECT COALESCE(MAX(id), 0) FROM reservations))")

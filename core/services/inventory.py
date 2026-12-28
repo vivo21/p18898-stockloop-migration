@@ -1,27 +1,16 @@
-"""库存口径：可用量只统计未过期批次，分配按最早到期优先（FEFO，空到期排最后）。"""
-from django.db.models import F, Sum
+"""库存口径（alt-ref）：单条 SQL 一次算出 on_hand / reserved / available。"""
+from django.db import connection
 from django.utils import timezone
-
-from core.models import Lot
 
 
 def stock_snapshot(sku, warehouse_code):
-    qs = Lot.objects.filter(sku=sku, warehouse_code=warehouse_code)
-    agg = qs.aggregate(on_hand=Sum("qty_on_hand"), reserved=Sum("qty_reserved"))
     now = timezone.now()
-    available = 0
-    for on_hand, reserved, expires_at in qs.values_list(
-            "qty_on_hand", "qty_reserved", "expires_at"):
-        if expires_at is None or expires_at > now:
-            available += max(on_hand - reserved, 0)
-    return {
-        "on_hand": agg["on_hand"] or 0,
-        "reserved": agg["reserved"] or 0,
-        "available": available,
-    }
-
-
-def fefo_lots(sku, warehouse_code):
-    return list(
-        Lot.objects.filter(sku=sku, warehouse_code=warehouse_code)
-        .order_by(F("expires_at").asc(nulls_last=True), "id"))
+    with connection.cursor() as cur:
+        cur.execute(
+            "SELECT COALESCE(SUM(qty_on_hand), 0), COALESCE(SUM(qty_reserved), 0), "
+            "COALESCE(SUM(CASE WHEN expires_at IS NULL OR expires_at > %s "
+            "THEN GREATEST(qty_on_hand - qty_reserved, 0) ELSE 0 END), 0) "
+            "FROM lots WHERE sku = %s AND warehouse_code = %s",
+            [now, sku, warehouse_code])
+        on_hand, reserved, available = cur.fetchone()
+    return {"on_hand": on_hand, "reserved": reserved, "available": available}
