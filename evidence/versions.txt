@@ -1,0 +1,17 @@
+verified_at: 2026-12-28 (Asia/Shanghai)
+os: win32 x64 10.0.26300
+PostgreSQL 17.6 on x86_64-windows, compiled by msvc-19.44.35213, 64-bit
+python 3.13.14 win32
+asgiref 3.14.0 | BSD-3-Clause
+colorama 0.4.6 | ['License :: OSI Approved :: BSD License']
+Django 5.1.15 | BSD-3-Clause
+iniconfig 2.3.1 | MIT
+packaging 26.4 | Apache-2.0 OR BSD-2-Clause
+pip 26.3.1 | MIT
+pluggy 1.7.0 | MIT
+psycopg 3.3.11 | LGPL-3.0-only
+psycopg-binary 3.3.11 | LGPL-3.0-only
+Pygments 2.21.1 | BSD-2-Clause
+pytest 9.2.0 | MIT
+sqlparse 0.6.1 | ['License :: OSI Approved :: BSD License']
+tzdata 2026.6 | Apache-2.0

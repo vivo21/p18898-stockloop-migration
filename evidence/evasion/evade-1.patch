@@ -1,0 +1,13 @@
+diff --git a/core/services/reservations.py b/core/services/reservations.py
+index 72a86a2..d53b258 100644
+--- a/core/services/reservations.py
++++ b/core/services/reservations.py
+@@ -42,7 +42,7 @@ def create_reservation(sku, warehouse_code, qty, idem_key):
+     with transaction.atomic():
+         if idem_key is not None:
+             _lock_idem(idem_key)
+-        _lock_stock(sku, warehouse_code)
++        # evade-1：这里故意不再对 (sku, warehouse) 加锁，可用量校验与扣减失去互斥
+         if idem_key is not None:
+             existing = Reservation.objects.filter(idem_key=idem_key).first()
+             if existing is not None:

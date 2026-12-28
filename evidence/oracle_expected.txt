@@ -1,0 +1,12 @@
+﻿warehouses 4 products 30 lots 114
+dups {'lots': defaultdict(<class 'int'>, {'duplicate': 10, 'unknown_sku': 3, 'unknown_warehouse': 2, 'invalid_qty': 3, 'blank_lot_code': 2}), 'reservations': defaultdict(<class 'int'>, {'invalid_qty': 25, 'unknown_sku': 15, 'unknown_warehouse': 10, 'duplicate_idem': 10, 'duplicate_order_no': 5, 'unknown_status': 5})}
+reservations 2930 status {'reserved': 2342, 'released': 441, 'picked': 147}
+alloc pairs 2342 skipped_inactive 588 missing_alloc_lots 0 sum alloc 6732
+reserved sum 6732 max reserved per lot 319 min lot qty 11
+invariant violated []
+lot LOT-0007-H1 reserved []
+lot LOT-0007-S1 reserved [(('LOT-0007-S1', 'SKU-007', 'WH-WEST'), 313)]
+lot LOT-0008-H1 reserved [(('LOT-0008-H1', 'SKU-008', 'WH-WEST'), 80)]
+lot LOT-0019-S1 reserved [(('LOT-0019-S1', 'SKU-019', 'WH-WEST'), 319)]
+lot LOT-0030-H1 reserved [(('LOT-0030-H1', 'SKU-030', 'WH-SOUTH'), 96)]
+sum active reservation qty 6732
