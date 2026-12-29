@@ -157,8 +157,65 @@ exceptiongroup 1.3.1；tomli 2.3.0；typing_extensions 4.15.0；PostgreSQL 17.6�
 
 | 工单 AC | 证据 |
 |---|---|
-| 1 一道完整的 Django + Postgres 重构迁移题（任务说明 / 初始 workspace / 参考解 / verifier 齐全） | `TASK.md`（§1–§12）；`main`：`stockloop/` + `core/`（基线 D1–D6）+ `legacy/`（旧 SQLite 单体）+ `verifier/` 9 文件 30 例 + 五份文档；`solution-ref`/`alt-ref` 两套实现；`solution/apply.patch`、`alt/fix.patch`；`MANIFEST.sha256` 最终 75 项（快照 A 68 项，克隆复验时实测） |
+| 1 一道完整的 Django + Postgres 重构迁移题（任务说明 / 初始 workspace / 参考解 / verifier 齐全） | `TASK.md`（§1–§12）；`main`：`stockloop/` + `core/`（基线 D1–D6）+ `legacy/`（旧 SQLite 单体）+ `verifier/` 9 文件 30 例 + 五份文档；`solution-ref`/`alt-ref` 两套实现；`solution/apply.patch`、`alt/fix.patch`；`MANIFEST.sha256` 固定受审提交 159b07d 为 75 项（快照 A 68 项，克隆复验时实测），2026-12-30 补证提交后为 84 项（见 §8） |
 | 2 环境能独立启动并稳定复现 | 本文件 §1（六分支矩阵）与 §2（全新空目录 clone → 19F/11P → 补丁 → 30/30；Python 3.10.11 自动回退在线安装，Python 3.13.14 离线 wheel 安装两条路径都实测） |
 | 3 verifier 独立设计、覆盖功能与回归、含正确性/性能 | 30 例分六组：契约 7 / 迁移 6 / 业务 6 / 并发 6 / 性能 2 / 回归 3；独立 oracle（`evidence/tools/oracle_expected.py` + 测试内字面常量）；用 `X-Stockloop-Queries` 计数；并发用例走真实 HTTP + 真实 PG 锁；不 import 被测模块 |
 | 4 不完整实现与规避测试不通过；不同正确实现均通过 | 本文件 §1：main 19F/11P；evade-1 红 r1、evade-2 红 r2/r3/r4、evade-3 红 m3；solution-ref、alt-ref 各 30P；§4 机制差异表 |
 | 5 附来源与授权说明 | `SOURCES.md`：数据全部合成（SEED=20261220）、代码原创、依赖版本与许可证逐包回读、LGPL 说明 |
+
+## 8. 2026-12-30 订单消息 #6183 补证（不改变 30 例代码/判分器）
+
+买家 bobo 在消息 #6183 要求：对照竞标原文 32 例标注合并/变更/缺失的两项；
+补迁移行数及主键对平、旧接口 P95 对照的位置；给出固定提交的工程师独立复核范围、发现与结论。
+逐条对照全文见 `BID-RECONCILIATION.md`（结论：原 32 例中 16 项在 StockLoop 交付中缺失、
+16 项为 StockLoop 口径变更/补证，交付 30 例中另有 12 例为 StockLoop 新增；不能把 30/30
+表述为 32 例已兑现 30 例）。本次提交不修改 `core/`、`verifier/`、`legacy/`、`stockloop/`、`vendor/`。
+
+### 8.1 迁移行数及主键对平（新增证据位置）
+
+- 全量逐 id 报告：`evidence/pk/pk_solution_ref.txt`、`evidence/pk/pk_alt_ref.txt`；
+  生成脚本：`evidence/tools/pk_reconcile.py`。两套参考解分别在干净 clone 中重新
+  `seed_legacy.py → manage.py migrate → manage.py migrate_legacy` 后运行，均 PASS。
+- 实测：旧行数 warehouses 5 / products 34 / lots 134 / reservations 3000 / ledger 20040；
+  新行数 4 / 30 / 114 / 2930 / 20000；丢失旧 id 1 / 4 / 20 / 70 / 40（合计 135，来自隔离与
+  重复折叠，逐 id 列出）；新表 id 不在旧 id 集合 = 0；同 id 自然键/业务键不符 = 0。
+  `reservation_lots` 按 `TASK.md` §12.4 为新自增 id 的重建表：旧 2930 行 → 新 2342 行、
+  孤儿行 0（不保留旧主键，须与上面五张保留主键的表区分）。
+- 既有位置：本文件 §3（行数/重复/隔离/报告）、`verifier/test_02_migration.py` m1/m2/m3/m6、
+  `TASK.md` §12.4、`evidence/oracle_expected.txt`、`evidence/seed.json`；
+  独立复核逐行逐字段比对见 `REVIEW.md` §4.3。
+
+### 8.2 旧接口 P95 对照（新增证据位置）
+
+- 报告：`evidence/perf/p95_old_vs_new.txt`；结构化数据：`evidence/perf/p95_old_vs_new.json`；
+  测量脚本：`evidence/tools/p95_benchmark.py`。
+- 方法：同一批请求依次打旧服务（`legacy/manage.py runserver 127.0.0.1:8220`，SQLite）与
+  新服务（`manage.py runserver 127.0.0.1:8218`，solution-ref + PostgreSQL 17.6）；
+  每端点 10 次预热 + 100 次计时，独立连接（Connection: close，与 harness 一致），
+  p95 用 nearest-rank；覆盖 warehouses、products 分页/过滤、stock、reservation detail、
+  ledger 分页/过滤，以及 POST reservations 与其 release（7 个接口；pick 因永久扣减库存
+  不纳入延迟基准，正确性/并发由 r6 覆盖）。
+- 实测：旧 P95 约 1.30–12.00 ms，新 P95 约 142.10–159.95 ms；逐端点 new/old 比值
+  12.397–109.059，逐端点 P95 算术均值 old 4.696 ms / new 150.650 ms，比值 32.082。
+  **未达到竞标原文 P1 的「P95 不超过旧服务 1.2 倍」**。本机 psycopg 一次新建连接实测
+  中位 28.71 ms（20 次采样 26.85–132.47 ms），新服务 `CONN_MAX_AGE=0` 且 runserver 每请求
+  新线程、每请求新建 PG 连接，旧服务是本地 SQLite；这是实际交付配置的实测差距，不是漏算。
+- 交付 TASK §8 的性能口径是查询条数而非延迟：`verifier/test_05_perf.py` p1/p2 断言
+  `X-Stockloop-Queries` ≤4/≤3，两套正确实现均通过。P95 基准是独立补证，**不计入 30 例**；
+  是否把 P95≤1.2x 纳入 verifier 或做性能优化，需买家明确（见 `BID-RECONCILIATION.md` §9）。
+
+### 8.3 固定提交的工程师独立复核（路径与范围）
+
+- 复核对象固定提交：`159b07daaaba6eaed4bb0ca65855831c416015e0`（candidate；远程 main 同指）；
+  复核时间 2026-12-28T23:00:03+08:00；结论 PASS（verdict=pass、round=1、defects=[]）。
+- 路径：仓库根 `REVIEW.md`（复核报告原文，本次仅在文首加交付说明）；机器可读摘要
+  `evidence/review/review.json`；源工作台材料为原任务目录 `tasks/p18898/review.md` 与
+  `review.json`（本次未修改）。
+- 范围：工单原文/五条 AC、交付仓库与固定提交、题包四件套、MANIFEST/匿名链接、真实 PG 17.6
+  上六分支复跑、独立 oracle 逐行逐字段迁移对平、自建 10 组边界用例、来源授权与凭证扫描；
+  复核报告未包含竞标原文 32 例逐条核对（本轮补做，见 `BID-RECONCILIATION.md`）。
+- 发现：基线 19 failed/11 passed；solution-ref 30 passed；alt-ref 30 passed；evade-1 仅 r1 红、
+  evade-2 红 r2/r3/r4、evade-3 仅 m3 红；独立 oracle 全表逐行 OK；10 组边界 10/10；
+  MANIFEST 75/75（受审提交时）；无 critical/high/medium 缺陷，非阻断观察 3 条。
+- 结论：固定提交 159b07d 的 StockLoop 题包 PASS；本次补证不改代码/判分器，原复核结论
+  对代码与判分器继续有效；竞标 32 例缺口与 P95 未达 1.2x 为未关闭事项（`BID-RECONCILIATION.md` §9）。

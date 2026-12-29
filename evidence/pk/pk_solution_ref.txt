@@ -1,0 +1,46 @@
+# 迁移行数与主键对平报告
+label: solution-ref
+generated_at_utc: 2026-12-29T16:37:44Z
+python: 3.13.14
+legacy_sqlite: D:\ClawHunt\.workbuddy\clawhunt-workbench\tasks\p18898-message-6183\_work\repo-solution\legacy\legacy.sqlite3
+legacy_sqlite_sha256: 82c6454467f2512cbf756cf5c50c44834fcd7e28ba133bb245e2f5b1834482d5
+postgres: 127.0.0.1:5433/stockloop
+
+postgres_version: PostgreSQL 17.6 on x86_64-windows
+
+## 1. 行数对平（旧库实际行数 vs 新表实际行数 vs 迁移报告）
+table            old_rows  new_rows  lost_ids  report_source  report_imported
+warehouses       5         4         1         5              4
+  lost_old_ids(1): [5]
+  old_ids_preserved: 4 / 4; new_ids_not_in_old: none
+products         34        30        4         34             30
+  lost_old_ids(4): [31, 32, 33, 34]
+  old_ids_preserved: 30 / 30; new_ids_not_in_old: none
+lots             134       114       20        134            114
+  lost_old_ids(20): [115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134]
+  old_ids_preserved: 114 / 114; new_ids_not_in_old: none
+reservations     3000      2930      70        3000           2930
+  lost_old_ids(70): [2901, 2902, 2903, 2904, 2905, 2906, 2907, 2908, 2909, 2910, 2911, 2912, 2913, 2914, 2915, 2916, 2917, 2918, 2919, 2920, 2921, 2922, 2923, 2924, 2925, 2926, 2927, 2928, 2929, 2930, 2931, 2932, 2933, 2934, 2935, 2936, 2937, 2938, 2939, 2940] ...
+  old_ids_preserved: 2930 / 2930; new_ids_not_in_old: none
+ledger           20040     20000     40        20040          20000
+  lost_old_ids(40): [20001, 20002, 20003, 20004, 20005, 20006, 20007, 20008, 20009, 20010, 20011, 20012, 20013, 20014, 20015, 20016, 20017, 20018, 20019, 20020, 20021, 20022, 20023, 20024, 20025, 20026, 20027, 20028, 20029, 20030, 20031, 20032, 20033, 20034, 20035, 20036, 20037, 20038, 20039, 20040]
+  old_ids_preserved: 20000 / 20000; new_ids_not_in_old: none
+
+## 2. 主键对平：同 id 的自然键/业务键逐行核对
+warehouses       same_id_rows=4       key_mismatches=0
+products         same_id_rows=30      key_mismatches=0
+lots             same_id_rows=114     key_mismatches=0
+reservations     same_id_rows=2930    key_mismatches=0
+ledger           same_id_rows=20000   key_mismatches=0
+
+## 3. 派生/重建表 reservation_lots（TASK.md §12.4：新自增 id，不保留旧主键）
+legacy_reservation_lots_rows: 2930
+new_reservation_lots_rows: 2342 (report imported=2342)
+orphan_rows(reservation_id/lot_id missing): 0
+
+## 4. 结论
+lost_old_ids_total: 135 (quarantined + duplicates_collapsed, by table above)
+new_ids_not_in_legacy_total: 0
+key_mismatch_total: 0
+failures: 0
+RESULT: PASS

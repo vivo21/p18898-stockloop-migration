@@ -395,7 +395,7 @@ python -m venv .venv
 |---|---|
 | 1. 一道完整的「Django + Postgres·重构迁移」题：任务说明、初始 workspace、参考解、verifier 齐全 | 本文件（§1–§10）；`main`（Django 项目 + `core/` + `legacy/` + `verifier/` 9 文件 30 例 + `TASK/README/EVIDENCE/SOURCES/SELF-CHECK`）；`solution-ref`、`alt-ref` 两套参考实现；`solution/apply.patch`、`alt/fix.patch` |
 | 2. 环境能独立启动并稳定复现 | `EVIDENCE.md` §2：全新空目录 clone → 30 例与六分支矩阵、离线 wheel 安装、建库/迁移/起服全自动；本机 `bash verifier/run.sh` 实测 |
-| 3. verifier 由工程师独立设计复核，覆盖功能与回归，含正确性检查，适用时含性能/交互 | §9 六组 30 例：契约 7 / 迁移 6 / 业务 6 / 并发 6 / 性能 2 / 回归 3；全部程序化断言；独立 oracle（判分器自己订阅约常量、直查 SQLite/PG）；性能用 `X-Stockloop-Queries` 计数 |
+| 3. verifier 由工程师独立设计复核，覆盖功能与回归，含正确性检查，适用时含性能/交互 | §9 六组 30 例：契约 7 / 迁移 6 / 业务 6 / 并发 6 / 性能 2 / 回归 3；全部程序化断言；独立 oracle（判分器自己订阅约常量、直查 SQLite/PG）；性能用 `X-Stockloop-Queries` 计数；工程师独立复核见 `REVIEW.md`（固定提交 159b07d，PASS），竞标原文 32 例对照与 P95/主键补证见 `BID-RECONCILIATION.md` |
 | 4. 不完整实现与规避测试不通过；不同正确实现均通过 | `EVIDENCE.md` §1：`main` 19 红/11 绿；`solution-ref`、`alt-ref` 各 30/30；`evade-1` 恰红 r1、`evade-2` 红 r2/r3/r4、`evade-3` 恰红 m3；两套正确实现机制不同（顾问锁+ORM/`bulk_create` vs 行锁+条件 UPDATE+裸 SQL） |
 | 5. 附来源与授权说明 | `SOURCES.md`（全部数据合成、代码原创、依赖许可证逐包列明） |
 

@@ -1,0 +1,60 @@
+# 旧接口 vs 新接口 P95 对照（StockLoop）
+started_at_utc: 2026-12-29T16:38:38Z
+python: 3.13.14
+iterations_per_request: 100; warmup_per_request: 10
+old_service: legacy Django/SQLite on 127.0.0.1:8220
+new_service: solution-ref Django/PostgreSQL on 127.0.0.1:8218
+unit: milliseconds; p95 = nearest-rank ceil(0.95*n)-1
+
+request                                               old_p95  new_p95    ratio  old_p50  new_p50        n
+GET /api/v1/warehouses                                  1.334  144.280  108.156    1.161   34.625      100
+GET /api/v1/products?page=1&page_size=20                1.464  144.664   98.814    1.258   37.232      100
+GET /api/v1/products?q=SKU-030                          1.538  151.048   98.211    1.259   39.984      100
+GET /api/v1/stock/SKU-001?warehouse=WH-EAST             2.944  151.567   51.483    2.278   37.148      100
+GET /api/v1/reservations/1                              1.303  142.104  109.059    1.143   34.629      100
+GET /api/v1/ledger?page=1&page_size=50                 12.003  148.806   12.397   10.939   38.080      100
+GET /api/v1/ledger?kind=inbound&page=2&page_size=20    10.181  153.739   15.101    7.944   38.864      100
+POST /api/v1/reservations                               6.011  159.949   26.609    4.993   54.715      100
+POST /api/v1/reservations/{id}/release                  5.484  159.692   29.120    4.277   56.079      100
+
+mean_of_endpoint_p95_ms: old=4.696 new=150.650 ratio=32.082
+note: pick 会永久扣减库存，未纳入延迟基准；其正确性/并发由 r6 覆盖。
+note: GET 与 POST reserve/release 覆盖 8 个接口中的 7 个；所有请求以独立连接发送。
+
+## 逐端点明细
+GET /api/v1/warehouses
+  old: {"n": 100, "min": 1.054, "p50": 1.161, "p95": 1.334, "max": 1.401, "mean": 1.185}
+  new: {"n": 100, "min": 29.942, "p50": 34.625, "p95": 144.28, "max": 157.262, "mean": 51.242}
+  ratio(new/old p95): 108.156
+GET /api/v1/products?page=1&page_size=20
+  old: {"n": 100, "min": 1.194, "p50": 1.258, "p95": 1.464, "max": 1.663, "mean": 1.301}
+  new: {"n": 100, "min": 29.712, "p50": 37.232, "p95": 144.664, "max": 158.59, "mean": 49.613}
+  ratio(new/old p95): 98.814
+GET /api/v1/products?q=SKU-030
+  old: {"n": 100, "min": 1.162, "p50": 1.259, "p95": 1.538, "max": 18.659, "mean": 1.614}
+  new: {"n": 100, "min": 30.473, "p50": 39.984, "p95": 151.048, "max": 167.608, "mean": 53.855}
+  ratio(new/old p95): 98.211
+GET /api/v1/stock/SKU-001?warehouse=WH-EAST
+  old: {"n": 100, "min": 2.158, "p50": 2.278, "p95": 2.944, "max": 3.64, "mean": 2.39}
+  new: {"n": 100, "min": 35.419, "p50": 37.148, "p95": 151.567, "max": 165.839, "mean": 65.25}
+  ratio(new/old p95): 51.483
+GET /api/v1/reservations/1
+  old: {"n": 100, "min": 1.095, "p50": 1.143, "p95": 1.303, "max": 1.448, "mean": 1.179}
+  new: {"n": 100, "min": 32.32, "p50": 34.629, "p95": 142.104, "max": 161.056, "mean": 48.232}
+  ratio(new/old p95): 109.059
+GET /api/v1/ledger?page=1&page_size=50
+  old: {"n": 100, "min": 9.873, "p50": 10.939, "p95": 12.003, "max": 25.331, "mean": 11.344}
+  new: {"n": 100, "min": 35.612, "p50": 38.08, "p95": 148.806, "max": 159.496, "mean": 52.198}
+  ratio(new/old p95): 12.397
+GET /api/v1/ledger?kind=inbound&page=2&page_size=20
+  old: {"n": 100, "min": 6.998, "p50": 7.944, "p95": 10.181, "max": 25.054, "mean": 8.329}
+  new: {"n": 100, "min": 35.982, "p50": 38.864, "p95": 153.739, "max": 165.754, "mean": 58.766}
+  ratio(new/old p95): 15.101
+POST /api/v1/reservations
+  old: {"n": 100, "min": 4.624, "p50": 4.993, "p95": 6.011, "max": 40.477, "mean": 5.747}
+  new: {"n": 100, "min": 42.209, "p50": 54.715, "p95": 159.949, "max": 198.0, "mean": 69.125}
+  ratio(new/old p95): 26.609
+POST /api/v1/reservations/{id}/release
+  old: {"n": 100, "min": 3.875, "p50": 4.277, "p95": 5.484, "max": 44.939, "mean": 4.898}
+  new: {"n": 100, "min": 38.592, "p50": 56.079, "p95": 159.692, "max": 162.335, "mean": 70.998}
+  ratio(new/old p95): 29.12

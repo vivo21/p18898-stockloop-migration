@@ -1,0 +1,177 @@
+{
+  "started_at_utc": "2026-12-29T16:38:38Z",
+  "iterations": 100,
+  "warmup": 10,
+  "old_service": "legacy Django/SQLite 127.0.0.1:8220",
+  "new_service": "solution-ref Django/PostgreSQL 127.0.0.1:8218",
+  "old": {
+    "GET /api/v1/warehouses": {
+      "n": 100,
+      "min": 1.054,
+      "p50": 1.161,
+      "p95": 1.334,
+      "max": 1.401,
+      "mean": 1.185
+    },
+    "GET /api/v1/products?page=1&page_size=20": {
+      "n": 100,
+      "min": 1.194,
+      "p50": 1.258,
+      "p95": 1.464,
+      "max": 1.663,
+      "mean": 1.301
+    },
+    "GET /api/v1/products?q=SKU-030": {
+      "n": 100,
+      "min": 1.162,
+      "p50": 1.259,
+      "p95": 1.538,
+      "max": 18.659,
+      "mean": 1.614
+    },
+    "GET /api/v1/stock/SKU-001?warehouse=WH-EAST": {
+      "n": 100,
+      "min": 2.158,
+      "p50": 2.278,
+      "p95": 2.944,
+      "max": 3.64,
+      "mean": 2.39
+    },
+    "GET /api/v1/reservations/1": {
+      "n": 100,
+      "min": 1.095,
+      "p50": 1.143,
+      "p95": 1.303,
+      "max": 1.448,
+      "mean": 1.179
+    },
+    "GET /api/v1/ledger?page=1&page_size=50": {
+      "n": 100,
+      "min": 9.873,
+      "p50": 10.939,
+      "p95": 12.003,
+      "max": 25.331,
+      "mean": 11.344
+    },
+    "GET /api/v1/ledger?kind=inbound&page=2&page_size=20": {
+      "n": 100,
+      "min": 6.998,
+      "p50": 7.944,
+      "p95": 10.181,
+      "max": 25.054,
+      "mean": 8.329
+    },
+    "POST /api/v1/reservations": {
+      "n": 100,
+      "min": 4.624,
+      "p50": 4.993,
+      "p95": 6.011,
+      "max": 40.477,
+      "mean": 5.747
+    },
+    "POST /api/v1/reservations/{id}/release": {
+      "n": 100,
+      "min": 3.875,
+      "p50": 4.277,
+      "p95": 5.484,
+      "max": 44.939,
+      "mean": 4.898
+    }
+  },
+  "new": {
+    "GET /api/v1/warehouses": {
+      "n": 100,
+      "min": 29.942,
+      "p50": 34.625,
+      "p95": 144.28,
+      "max": 157.262,
+      "mean": 51.242
+    },
+    "GET /api/v1/products?page=1&page_size=20": {
+      "n": 100,
+      "min": 29.712,
+      "p50": 37.232,
+      "p95": 144.664,
+      "max": 158.59,
+      "mean": 49.613
+    },
+    "GET /api/v1/products?q=SKU-030": {
+      "n": 100,
+      "min": 30.473,
+      "p50": 39.984,
+      "p95": 151.048,
+      "max": 167.608,
+      "mean": 53.855
+    },
+    "GET /api/v1/stock/SKU-001?warehouse=WH-EAST": {
+      "n": 100,
+      "min": 35.419,
+      "p50": 37.148,
+      "p95": 151.567,
+      "max": 165.839,
+      "mean": 65.25
+    },
+    "GET /api/v1/reservations/1": {
+      "n": 100,
+      "min": 32.32,
+      "p50": 34.629,
+      "p95": 142.104,
+      "max": 161.056,
+      "mean": 48.232
+    },
+    "GET /api/v1/ledger?page=1&page_size=50": {
+      "n": 100,
+      "min": 35.612,
+      "p50": 38.08,
+      "p95": 148.806,
+      "max": 159.496,
+      "mean": 52.198
+    },
+    "GET /api/v1/ledger?kind=inbound&page=2&page_size=20": {
+      "n": 100,
+      "min": 35.982,
+      "p50": 38.864,
+      "p95": 153.739,
+      "max": 165.754,
+      "mean": 58.766
+    },
+    "POST /api/v1/reservations": {
+      "n": 100,
+      "min": 42.209,
+      "p50": 54.715,
+      "p95": 159.949,
+      "max": 198.0,
+      "mean": 69.125
+    },
+    "POST /api/v1/reservations/{id}/release": {
+      "n": 100,
+      "min": 38.592,
+      "p50": 56.079,
+      "p95": 159.692,
+      "max": 162.335,
+      "mean": 70.998
+    }
+  },
+  "ratios": {
+    "GET /api/v1/warehouses": 108.156,
+    "GET /api/v1/products?page=1&page_size=20": 98.814,
+    "GET /api/v1/products?q=SKU-030": 98.211,
+    "GET /api/v1/stock/SKU-001?warehouse=WH-EAST": 51.483,
+    "GET /api/v1/reservations/1": 109.059,
+    "GET /api/v1/ledger?page=1&page_size=50": 12.397,
+    "GET /api/v1/ledger?kind=inbound&page=2&page_size=20": 15.101,
+    "POST /api/v1/reservations": 26.609,
+    "POST /api/v1/reservations/{id}/release": 29.12
+  },
+  "mean_of_endpoint_p95_ms": {
+    "old": 4.696,
+    "new": 150.65,
+    "ratio": 32.082
+  },
+  "notes": [
+    "pick 不纳入延迟基准（会永久扣减库存），正确性由 r6 覆盖",
+    "GET 与 POST reserve/release 覆盖 8 接口中的 7 个",
+    "独立连接、Connection: close；p95 为 nearest-rank",
+    "100 次/端点；旧服务与新服务顺序测量，同一台机器"
+  ]
+}

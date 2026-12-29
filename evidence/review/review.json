@@ -1,0 +1,9 @@
+{
+  "verdict": "pass",
+  "round": 1,
+  "commit_sha": "159b07daaaba6eaed4bb0ca65855831c416015e0",
+  "delivery_sha256": "648b06c74aac8a1b0245d9027e410393c64844a4c639a2e17420b3dcc0ff639b",
+  "summary": "题包完整且可独立复现，两套正确实现均 30/30，基线与三个规避样本按预期拦截；独立逐行迁移 oracle 与 10 组边界用例全部通过，可放行（main 由最终发布按冻结协议补推）。",
+  "reviewed_at": "2026-12-28T23:00:03+08:00",
+  "defects": []
+}

@@ -1,11 +1,30 @@
 # 自查报告（SELF-CHECK，R1 冻结前）
 
-自查时间：2026-12-28（本机，Asia/Shanghai）。结论：**判分链、证据与交付物自洽，待独立审查。**
-最终交付签发 commit（main HEAD，包含本文档与 MANIFEST 的发布提交）以工作台
-`delivery.json` 的 `commit_sha` 与 `selfcheck.md` 为准；本仓库代码/判分器/补丁的受审
-commit 见 `EVIDENCE.md` §1（`main` 基线代码 `2303774…`、`solution-ref` `645b0f2…`、
+自查时间：2026-12-28（本机，Asia/Shanghai）。结论：**判分链、证据与交付物自洽；固定提交
+159b07daaaba6eaed4bb0ca65855831c416015e0 的工程师独立复核已完成，判定 PASS**
+（复核报告见 `REVIEW.md`，机器可读摘要见 `evidence/review/review.json`；复核摘要见本文件 §0.1）。
+平台已提交、独立复核的固定 commit 为 `159b07daaaba6eaed4bb0ca65855831c416015e0`
+（工作台 `delivery.json` 的 `commit_sha`）；2026-12-30 订单消息 #6183 的补证提交
+（仅文档/证据，见下方 §0.1 与 §10）位于本仓库 `main` 最新 HEAD，不改代码与判分器。
+本仓库代码/判分器/补丁的受审 commit 见 `EVIDENCE.md` §1（`main` 基线代码 `2303774…`、
+`solution-ref` `645b0f2…`、
 `alt-ref` `3ae9af7…`、`evade-1/2/3` `168e11d…`/`2396946…`/`c4551a6…`）。其后在 main 上的提交
 只增改文档、证据、补丁与 MANIFEST，不改 `core/`、`verifier/`、`legacy/`、`stockloop/`、`vendor/`。
+
+## 0.1 独立复核结论与范围（固定提交 159b07d，2026-12-28T23:00:03+08:00）
+
+- **结论**：PASS（verdict=pass、round=1、defects=[]）；完整报告 `REVIEW.md`、
+  `evidence/review/review.json`；源材料在原任务目录 `tasks/p18898/review.md`/`review.json`（未改动）。
+- **范围**：工单原文与五项 AC；固定提交仓库与题包四件套（TASK/初始 workspace/参考解/verifier）；
+  MANIFEST 与匿名链接；真实 PostgreSQL 17.6 上六分支（main、solution-ref、alt-ref、evade-1/2/3）
+  逐分支重建库重跑；独立逐行迁移 oracle（warehouses 4/products 30/lots 114/reservations 2930/
+  reservation_lots 2342/ledger 20000 与 DB report）；自建 10 组边界用例；来源授权与凭证扫描。
+- **发现**：main 19 failed/11 passed；solution-ref 30 passed；alt-ref 30 passed；evade-1 仅 r1 红、
+  evade-2 红 r2/r3/r4、evade-3 仅 m3 红；独立 oracle 全表逐行一致；10 组边界用例 10/10；
+  MANIFEST 75/75（受审提交时）、linkcheck 26/26；无 critical/high/medium 缺陷，非阻断观察 3 条。
+- **边界**：该复核报告**没有**核对竞标原文 32 例（原复核只对照工单原文与 AC）；竞标 32 例与
+  交付 30 例的逐条对照、以及迁移行数/主键对平与旧接口 P95 对照为 2026-12-30 本次补证，
+  见 `BID-RECONCILIATION.md` 与本文件 §10。竞标 16 项缺失与 P95 未达 1.2x 属未关闭事项。
 
 ## 0. 环境与版本（当场回读，完整清单见 `evidence/versions.txt`）
 
@@ -93,8 +112,11 @@ Django 5.1.15、psycopg 3.3.11、psycopg-binary 3.3.11、pytest 9.2.0、PostgreS
 - 工作树：`git status` 干净（`.venv`、`legacy/legacy.sqlite3`、`.verifier-*.log` 均在 `.gitignore`）；
   `.gitattributes` 为 `* -text`，避免换行转换改变哈希。
 - 清单：`MANIFEST.sha256` 快照 A 为 68 项（实测 `checked=68 bad=0`，见 `evidence/clone/manifest_main.txt`）；
-  最终发布提交按最终树重建清单，条目数为 75 项（新增 `EVIDENCE.md`、`SELF-CHECK.md`
-  与 `evidence/clone/` 下 5 个克隆复验文件），本地逐文件校验 `checked=75 bad=0`。
+  固定受审提交 159b07d 按当时树为 75 项（新增 `EVIDENCE.md`、`SELF-CHECK.md`
+  与 `evidence/clone/` 下 5 个克隆复验文件），当时本地逐文件校验 `checked=75 bad=0`。
+  2026-12-30 订单消息 #6183 补证提交新增 9 个文档/证据文件（`BID-RECONCILIATION.md`、`REVIEW.md`、
+  `evidence/review/review.json`、`evidence/pk/` 2 个报告、`evidence/perf/` 2 个报告、
+  `evidence/tools/pk_reconcile.py`、`evidence/tools/p95_benchmark.py`），按最终树重建为 84 项。
 - 全新空目录 clone：`git clone --no-hardlinks --branch main` → 清单 68/68 → 基线 19F/11P（27.35s）
   → `git apply solution/apply.patch`（core 树与 `solution-ref` 零差异）→ 30/30（36.67s）
   → 还原 → `git apply alt/fix.patch`（core 树与 `alt-ref` 零差异）→ 30/30（31.91s）；
@@ -146,3 +168,38 @@ Django 5.1.15、psycopg 3.3.11、psycopg-binary 3.3.11、pytest 9.2.0、PostgreS
 5. 旧系统 `legacy/` 保留旧缺陷（过期计入可用、按 id 分配、内存幂等、N+1、时间不换算），
    仅作契约对照，判分期不启动；新实现不转发旧服务。
 6. `reservation_lots` 在释放/出库后保留历史行；活跃占用只按 `status='reserved'` 的预留统计。
+
+## 10. 2026-12-30 订单消息 #6183 补证（不改变代码与 30 例判分器）
+
+买家 bobo（2026-12-29T14:33:30Z）实跑反馈：全新 PostgreSQL 17.6 下 StockLoop 基线 19 failed/
+11 passed、两套解 30/30；指出竞标证据列 32 例、SELF-CHECK 仍写待独立审查；要求对照原 32 例
+标注合并/变更/缺失的两项、补迁移行数及主键对平与旧接口 P95 对照的位置、给出固定提交的
+工程师独立复核范围/发现/结论（已有材料指路径即可）。逐条处理：
+
+1. **32 例 ↔ 30 例逐条对照**：`BID-RECONCILIATION.md`（32 行表）。核对结果：原 32 例中
+   有变更后落点 16 项（K1–K4、K6–K8、M1–M6、P1、P2、P3）、**缺失 16 项**
+   （K5 无权限 403、认证兼容 5、双跑对比 5、灰度回滚 4、P4 旧管理页 1），
+   交付 30 例中 18 例可指回原项、12 例为 StockLoop 新增。没有原项被标为「合并」；
+   不能把 30/30 写成原 32 例已兑现 30 例。竞标原文的题目是 Flask 2.3+SQLAlchemy 1.4
+   （SQLite）→ Django 5.1+DRF 3.15（PostgreSQL）工单系统（32 例），实际交付与实跑是
+   StockLoop（Django+SQLite→Django+PostgreSQL 库存预留，30 例）——该题目/技术栈差异与
+   未兑现承诺已在对照文件 §4/§7/§9 如实列出，未悄悄忽略。
+2. **迁移行数及主键对平**：新增 `evidence/pk/pk_solution_ref.txt`、`evidence/pk/pk_alt_ref.txt`
+   与 `evidence/tools/pk_reconcile.py`。两套解均 PASS：旧→新行数 5/34/134/3000/20040 →
+   4/30/114/2930/20000；丢旧 id 合计 135（全部来自隔离/重复折叠）；新 id 不在旧 id=0；
+   同 id 键不符=0；`reservation_lots` 按 TASK §12.4 为新自增 id 重建表（旧 2930→新 2342，
+   孤儿 0）。既有行数/报告位置：`EVIDENCE.md` §3、`verifier/test_02_migration.py` m1/m2。
+3. **旧接口 P95 对照**：新增 `evidence/perf/p95_old_vs_new.txt/.json` 与
+   `evidence/tools/p95_benchmark.py`。同机旧 legacy@8220（SQLite）vs 新 solution-ref@8218
+   （PostgreSQL 17.6），每端点 10 预热+100 计时、独立连接。实测旧 P95 1.30–12.00 ms，
+   新 P95 142.10–159.95 ms，逐端点 new/old 12.397–109.059，逐端点 P95 均值比值 32.082——
+   **未达到竞标 P1 的 1.2 倍**；主因本机 psycopg 每次新建连接中位 28.71 ms 且新服务
+   `CONN_MAX_AGE=0`、runserver 每请求新线程，旧服务为本地 SQLite。交付自身性能口径为
+   查询条数（TASK §8，p1/p2 ≤4/≤3 通过）；P95 基准为独立补证，不计入 30 例。
+4. **固定提交工程师独立复核**：`REVIEW.md`（原文）+ `evidence/review/review.json`；
+   固定提交 159b07da…，结论 PASS，范围/发现见 §0.1 与 REVIEW.md。原文保留，未重写/删除审查历史。
+5. **SELF-CHECK 状态**：本文件 §0 的「待独立审查」已更新为 PASS 并链接复核报告；
+   `MANIFEST.sha256` 按新树重建（84 项），`README.md`/`EVIDENCE.md` 同步新增索引。
+6. **未关闭事项**：竞标原文题目/32 例（尤其认证 5、双跑 5、灰度 4 等 16 项缺失）与
+   P95≤1.2x 未达标；是否接受 StockLoop 作为最终交付口径或按竞标原文重建/优化，需买家明确
+   （见 `BID-RECONCILIATION.md` §9）。本次不把这些写成已完成。

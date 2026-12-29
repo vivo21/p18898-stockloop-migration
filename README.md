@@ -9,7 +9,9 @@ Django 胖视图单体 + 半成品迁移命令；要求保持 8 个 HTTP 接口�
 是两套机制不同的正确实现，均 30/30；`evade-1/2/3` 是三个规避样本，各自被对应断言精准拦下。
 
 任务说明、完整契约、迁移规则与 30 例逐条口径以 `main` 的 `TASK.md` 为准；
-证据链见 `EVIDENCE.md`；来源与许可证见 `SOURCES.md`；自查见 `SELF-CHECK.md`。
+证据链见 `EVIDENCE.md`；来源与许可证见 `SOURCES.md`；自查见 `SELF-CHECK.md`；
+固定提交的工程师独立复核见 `REVIEW.md`；竞标原文 32 例与交付 30 例的逐条对照见
+`BID-RECONCILIATION.md`（2026-12-30 订单消息 #6183 补证）。
 
 ## 分支一览（实测，2026-12-28）
 
@@ -24,8 +26,11 @@ Django 胖视图单体 + 半成品迁移命令；要求保持 8 个 HTTP 接口�
 
 `main` 分支另带 `solution/apply.patch`（main → solution-ref）与 `alt/fix.patch`（main → alt-ref），
 均可 `git apply` 干净应用并复现 30/30；`evidence/evasion/evade-{1,2,3}.patch` 为
-solution-ref → evade 的单点差异。最终交付签发 commit（文档/清单落盘后的 HEAD）
-以工作台 `delivery.json` 的 `commit_sha` 为准，即本仓库 `main` 分支的 HEAD。
+solution-ref → evade 的单点差异。平台已提交、独立复核的固定 commit 是
+`159b07daaaba6eaed4bb0ca65855831c416015e0`（工作台 `delivery.json` 的 `commit_sha`）；
+2026-12-30 订单消息 #6183 的补证提交（仅文档/证据，见 `BID-RECONCILIATION.md`）为本仓库
+`main` 的最新 HEAD，不改 `core/`、`verifier/`、`legacy/`、`stockloop/`、`vendor/`，
+固定提交的复核结论对代码与判分器继续有效。
 
 ## 快速跑通
 
@@ -71,7 +76,12 @@ legacy/legacy_site/             旧 Django 单体（SQLite，契约对照；判�
 verifier/                       9 文件 30 例（harness/conftest/6 个 test 文件/run.sh；各分支逐字节一致）
 solution/ alt/ evidence/        补丁、判分原始输出、克隆复验、规避补丁（仅 main 分支）
 vendor/wheels/                  离线 wheel 依赖（Django/psycopg/pytest 等 15 个 wheel）
-TASK.md README.md EVIDENCE.md SOURCES.md SELF-CHECK.md trajectory.md MANIFEST.sha256
+TASK.md README.md EVIDENCE.md SOURCES.md SELF-CHECK.md trajectory.md BID-RECONCILIATION.md
+REVIEW.md MANIFEST.sha256
+evidence/pk/                    迁移行数与主键对平逐 id 报告（solution-ref / alt-ref）
+evidence/perf/                  旧接口 vs 新接口 P95 对照报告与 JSON
+evidence/review/review.json     固定提交独立复核的机器可读摘要
+evidence/tools/                 独立 oracle、PK 对平脚本、P95 基准脚本
 ```
 
 ## 判分器 30 例（分组）
